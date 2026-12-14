@@ -1,9 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import type { Service } from "@/lib/data";
+import { formatDuration } from "@/lib/format";
+import type { Service } from "@/lib/types";
 
 const tabs = ["Description", "What's Included", "Reviews"] as const;
+
+const included = [
+  "Expert consultation before your service",
+  "Premium salon-grade products",
+  "Professional styling and finishing",
+  "Aftercare advice from your specialist",
+  "Complimentary refreshment",
+  "Clean, hygienic treatment space",
+];
 
 const reviews = [
   {
@@ -52,29 +62,28 @@ export default function ServiceTabs({ service }: { service: Service }) {
               {service.description}
             </p>
             <p className="mt-3 text-[13px] leading-7 text-white/60">
-              Our {service.title.toLowerCase()} service is delivered by trained
-              professionals using premium salon products. Every session starts
-              with a short consultation so the result matches your style,
-              routine and expectations.
+              Our {service.serviceName.toLowerCase()} service is delivered by
+              trained professionals using premium salon products. Every session
+              starts with a short consultation so the result matches your style,
+              routine and expectations. Plan for roughly{" "}
+              {formatDuration(service.duration)} in the salon.
             </p>
           </div>
         )}
 
         {active === "What's Included" && (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {[...service.includes, "Aftercare Advice", "Complimentary Refreshment"]
-              .slice(0, 6)
-              .map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 rounded-lg border border-white/[0.06] bg-black/20 px-3.5 py-3 text-[12px] text-white/65"
-                >
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[9px] font-bold text-gold">
-                    ✓
-                  </span>
-                  {item}
-                </li>
-              ))}
+            {included.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-2.5 rounded-lg border border-white/[0.06] bg-black/20 px-3.5 py-3 text-[12px] text-white/65"
+              >
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[9px] font-bold text-gold">
+                  ✓
+                </span>
+                {item}
+              </li>
+            ))}
           </ul>
         )}
 
