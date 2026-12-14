@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Service } from "@/lib/data";
+import { formatCurrency, formatDuration } from "@/lib/format";
+import type { Service } from "@/lib/types";
 import { ArrowRight, ClockIcon } from "./icons";
 
 export default function ServiceCard({ service }: { service: Service }) {
@@ -9,7 +10,7 @@ export default function ServiceCard({ service }: { service: Service }) {
       <div className="relative h-44 overflow-hidden">
         <Image
           src={service.image}
-          alt={service.alt}
+          alt={service.serviceName}
           fill
           sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition duration-500 group-hover:scale-105"
@@ -18,19 +19,27 @@ export default function ServiceCard({ service }: { service: Service }) {
         <span className="absolute left-3 top-3 rounded-full border border-gold/30 bg-black/50 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-gold backdrop-blur">
           {service.category}
         </span>
+        {service.status === "inactive" && (
+          <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-white/70">
+            Unavailable
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
         <h3 className="truncate text-sm font-semibold text-white">
-          {service.title}
+          {service.serviceName}
         </h3>
-        <div className="mt-2.5 flex items-center justify-between text-[11px] text-white/55">
+        <p className="mt-1.5 line-clamp-2 text-[11px] leading-5 text-white/45">
+          {service.description}
+        </p>
+        <div className="mt-3 flex items-center justify-between text-[11px] text-white/55">
           <span className="text-sm font-semibold text-gold">
-            ৳{service.price.toLocaleString("en-US")}
+            {formatCurrency(service.price)}
           </span>
           <span className="flex items-center gap-1">
             <ClockIcon className="h-3.5 w-3.5" />
-            {service.duration}
+            {formatDuration(service.duration)}
           </span>
         </div>
 

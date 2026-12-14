@@ -1,12 +1,9 @@
 "use client";
 
-import { useMemo, useState, type ComponentType } from "react";
-import { useSearchParams } from "next/navigation";
-import {
-  categories,
-  services,
-  type CategoryIconName,
-} from "@/lib/data";
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { api, errorMessage } from "@/lib/api";
+import { categories, type CategoryIconName } from "@/lib/data";
+import type { Service } from "@/lib/types";
 import {
   BrushIcon,
   ChevronLeft,
@@ -38,43 +35,71 @@ const iconMap: Record<
 
 const PAGE_SIZE = 6;
 
-export default function ServicesBrowser() {
-  const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category") ?? "All Categories";
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
+type SortKey = "newest" | "price_asc" | "price_desc" | "name_asc";
+
+type ServicesBrowserProps = {
+  initialQuery?: string;
+  initialCategory?: string;
+};
+
+export default function ServicesBrowser({
+  initialQuery = "",
+  initialCategory = "All Categories",
+}: ServicesBrowserProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(
     categories.some((item) => item.name === initialCategory)
       ? initialCategory
       : "All Categories",
   );
-  const [sort, setSort] = useState("popular");
+  const [sort, setSort] = useState<SortKey>("newest");
   const [page, setPage] = useState(1);
+  const [items, setItems] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setItems(await api.services.list());
+    } catch (loadError) {
+      setError(errorMessage(loadError));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const filtered = useMemo(() => {
-    const list = services.filter((service) => {
+    const search = query.trim().toLowerCase();
+    const list = items.filter((service) => {
       const matchesQuery =
-        !query.trim() ||
-        `${service.title} ${service.category}`
+        !search ||
+        `${service.serviceName} ${service.category} ${service.description}`
           .toLowerCase()
-          .includes(query.trim().toLowerCase());
+          .includes(search);
       const matchesCategory =
         category === "All Categories" || service.category === category;
       return matchesQuery && matchesCategory;
     });
 
     return [...list].sort((a, b) => {
-      if (sort === "price-low") return a.price - b.price;
-      if (sort === "price-high") return b.price - a.price;
-      return b.rating - a.rating;
+      if (sort === "price_asc") return a.price - b.price;
+      if (sort === "price_desc") return b.price - a.price;
+      if (sort === "name_asc") return a.serviceName.localeCompare(b.serviceName);
+      return (
+        new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()
+      );
     });
-  }, [query, category, sort]);
+  }, [items, query, category, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const visible = filtered.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
-  );
+  const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const updateQuery = (value: string) => {
     setQuery(value);
@@ -88,8 +113,8 @@ export default function ServicesBrowser() {
 
   const countFor = (name: string) =>
     name === "All Categories"
-      ? services.length
-      : services.filter((service) => service.category === name).length;
+      ? items.length
+      : items.filter((service) => service.category === name).length;
 
   return (
     <section className="bg-[#08040f] py-10 md:py-14">
@@ -128,15 +153,16 @@ export default function ServicesBrowser() {
               <select
                 value={sort}
                 onChange={(event) => {
-                  setSort(event.target.value);
+                  setSort(event.target.value as SortKey);
                   setPage(1);
                 }}
                 aria-label="Sort services"
-                className="h-11 w-full appearance-none rounded-full border border-white/10 bg-black/30 pl-4 pr-9 text-xs text-white/80 outline-none transition focus:border-gold/60 sm:w-[175px]"
+                className="h-11 w-full appearance-none rounded-full border border-white/10 bg-black/30 pl-4 pr-9 text-xs text-white/80 outline-none transition focus:border-gold/60 sm:w-[190px]"
               >
-                <option value="popular">Sort by: Popular</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="name_asc">Name: A to Z</option>
               </select>
               <ChevronRight className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-white/40" />
             </div>
@@ -155,9 +181,7 @@ export default function ServicesBrowser() {
                     const categoryItem = categories.find(
                       (item) => item.name === name,
                     );
-                    const Icon = categoryItem
-                      ? iconMap[categoryItem.icon]
-                      : null;
+                    const Icon = categoryItem ? iconMap[categoryItem.icon] : null;
                     const active = category === name;
 
                     return (
@@ -187,7 +211,7 @@ export default function ServicesBrowser() {
                               active ? "text-gold/80" : "text-white/30"
                             }`}
                           >
-                            {countFor(name)}
+                            {loading ? "—" : countFor(name)}
                           </span>
                         </button>
                       </li>
@@ -248,7 +272,27 @@ export default function ServicesBrowser() {
               </p>
             </div>
 
-            {visible.length > 0 ? (
+            {loading ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="h-80 animate-pulse rounded-2xl border border-white/[0.05] bg-panel"
+                  />
+                ))}
+              </div>
+            ) : error ? (
+              <div className="rounded-2xl border border-rose-500/25 bg-[#140a20] px-6 py-16 text-center">
+                <p className="text-sm font-semibold text-white">{error}</p>
+                <button
+                  type="button"
+                  onClick={load}
+                  className="mt-5 rounded-full border border-gold/50 px-5 py-2 text-[11px] font-medium text-gold transition hover:bg-gold hover:text-[#140a02]"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : visible.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {visible.map((service) => (
                   <ServiceCard key={service.id} service={service} />

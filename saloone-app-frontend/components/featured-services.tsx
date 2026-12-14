@@ -1,59 +1,83 @@
-import Image from "next/image";
-import { services } from "@/lib/data";
-import { ArrowRight, ClockIcon } from "./icons";
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { api, errorMessage } from "@/lib/api";
+import type { Service } from "@/lib/types";
+import { ArrowRight } from "./icons";
 import SectionHeading from "./section-heading";
+import ServiceCard from "./service-card";
 
 export default function FeaturedServices() {
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const list = await api.services.list({ sort: "newest" });
+      setServices(list.slice(0, 6));
+    } catch (loadError) {
+      setError(errorMessage(loadError));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   return (
     <section id="services" className="bg-[#0a0512] py-14 md:py-16">
       <div className="container-page">
         <SectionHeading
           title="Featured Salon Services"
           subtitle="Explore our most popular services"
+          action={
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-4 py-2 text-[11px] font-medium text-gold transition hover:bg-gold hover:text-[#140a02]"
+            >
+              View All Services
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          {services.map((service) => (
-            <article
-              key={service.id}
-              className="group overflow-hidden rounded-2xl border border-white/[0.07] bg-panel transition duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-[0_18px_40px_-22px_rgba(242,193,78,0.45)]"
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-80 animate-pulse rounded-2xl border border-white/[0.05] bg-panel"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-rose-500/25 bg-[#140a20] px-6 py-12 text-center">
+            <p className="text-sm font-medium text-white">{error}</p>
+            <button
+              type="button"
+              onClick={load}
+              className="mt-4 rounded-full border border-gold/50 px-5 py-2 text-[11px] font-medium text-gold"
             >
-              <div className="relative h-44 overflow-hidden">
-                <Image
-                  src={service.image}
-                  alt={service.alt}
-                  fill
-                  sizes="(min-width: 1280px) 200px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/10 to-transparent" />
-              </div>
-
-              <div className="p-4">
-                <h3 className="truncate text-sm font-semibold text-white">
-                  {service.title}
-                </h3>
-                <div className="mt-2.5 flex items-center justify-between text-[11px] text-white/55">
-                  <span className="text-sm font-semibold text-gold">
-                    ৳{service.price.toLocaleString("en-US")}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <ClockIcon className="h-3.5 w-3.5" />
-                    {service.duration}
-                  </span>
-                </div>
-
-                <a
-                  href="#services"
-                  className="mt-4 flex items-center justify-center gap-1.5 rounded-full border border-gold/50 py-2 text-[11px] font-medium text-gold transition group-hover:bg-gold group-hover:text-[#140a02]"
-                >
-                  View Details
-                  <ArrowRight className="h-3 w-3" />
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
+              Try again
+            </button>
+          </div>
+        ) : services.length === 0 ? (
+          <div className="rounded-2xl border border-white/[0.07] bg-panel px-6 py-12 text-center text-[12px] text-white/50">
+            New services are being prepared. Please check back soon.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {services.map((service) => (
+              <ServiceCard key={service.id} service={service} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import PageHero from "@/components/page-hero";
 import PageShell from "@/components/page-shell";
-import ServicesBrowser from "@/components/services-browser";
+import ServicesBrowserLoader from "@/components/services-browser-loader";
 
 export const metadata: Metadata = {
   title: "Browse Salon Services — SalonBook",
@@ -34,7 +34,7 @@ export default function ServicesPage() {
           </div>
         }
       >
-        <ServicesBrowser />
+        <ServicesBrowserLoader />
       </Suspense>
     </PageShell>
   );
