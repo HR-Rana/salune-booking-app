@@ -1,3 +1,129 @@
-# salune-booking-app
-# salune-booking-app
-# salune-booking-app
+# SalonBook — Client (Next.js)
+
+A premium salon booking experience built with **Next.js 16**, **Better Auth**
+and **Tailwind CSS**. Customers browse services, book appointments, manage
+their profile and pay through Stripe. Admins manage services, appointments,
+customers and transactions from a role-protected dashboard.
+
+- **Client repo:** https://github.com/your-username/salonbook-client
+- **API repo:** https://github.com/your-username/salonbook-server
+- **Live app:** https://salonbook.vercel.app _(replace after deployment)_
+- **Live API:** https://salonbook-api.onrender.com _(replace after deployment)_
+
+## Features
+
+- Public home page, service catalogue with search/category/sort, and contact.
+- Protected service details, booking flow, dashboards and payment pages.
+- **Better Auth** email/password + Google sign-in. Sessions are exchanged for
+  short-lived JWTs (`/api/auth/token`) that the Express API verifies via JWKS.
+- Customer dashboard: stats, appointments, cancel pending bookings, pay
+  confirmed bookings with Stripe, payment history, profile + photo upload.
+- Admin dashboard: revenue/appointment stats, service CRUD with Cloudinary
+  uploads, appointment confirmation, customer blocking, transaction history.
+- Role-based redirects and blocked-account handling; the API re-checks role and
+  blocked state on every request.
+- Toast notifications (Sonner) instead of browser `alert()`.
+- Responsive dark/gold salon UI, skeleton loaders and friendly error states.
+- Private routes survive a full page refresh (cookie gate in `proxy.ts` plus
+  client-side session verification).
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19 + Tailwind CSS 4 |
+| Auth | Better Auth 1.7 (`mongodb` adapter, JWT plugin) |
+| API calls | Typed `fetch` wrapper in `lib/api.ts` |
+| Toasts | Sonner |
+| Payments | Stripe Checkout (redirect) |
+| Images | Cloudinary remote patterns + file uploads |
+
+## Project structure
+
+```
+saloone-app-frontend/
+├─ app/                 # routes (public, auth, dashboard, admin, payment)
+├─ components/          # UI, dashboard and auth components
+├─ lib/
+│  ├─ auth.ts           # Better Auth server config
+│  ├─ auth-client.ts    # Better Auth client + JWT helper
+│  ├─ api.ts            # typed API client with Bearer token
+│  ├─ types.ts          # shared API types
+│  └─ format.ts         # currency/date/badge helpers
+└─ proxy.ts             # optimistic private-route cookie gate
+```
+
+## Local setup
+
+```bash
+git clone https://github.com/your-username/salonbook-client.git
+cd salonbook-client/saloone-app-frontend
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
+```
+
+The Express API must be running at `NEXT_PUBLIC_API_URL` (default
+`http://localhost:5000`).
+
+## Environment variables
+
+`saloone-app-frontend/.env.local` is git-ignored. Use `.env.example` as the
+template.
+
+| Name | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | yes | Public app URL, e.g. `http://localhost:3000` |
+| `NEXT_PUBLIC_API_URL` | yes | Express API base URL, e.g. `http://localhost:5000` |
+| `NEXT_PUBLIC_CURRENCY` | no | Display currency, default `usd` |
+| `BETTER_AUTH_URL` | yes | Better Auth base URL (same origin) |
+| `BETTER_AUTH_SECRET` | yes | Long random secret for Better Auth |
+| `TRUSTED_ORIGINS` | no | Extra comma-separated trusted origins |
+| `MONGODB_URI` | yes | MongoDB Atlas URI (same database as API) |
+| `DB_NAME` | yes | Shared database name (e.g. `saloone`) |
+| `GOOGLE_CLIENT_ID` | no | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | no | Google OAuth client secret |
+
+### Google OAuth
+
+In Google Cloud Console add an authorized redirect URI:
+
+```
+http://localhost:3000/api/auth/callback/google
+https://<your-domain>/api/auth/callback/google
+```
+
+Google sign-in creates a normal **customer** account. Admin roles are assigned
+out-of-band with the API's `npm run make-admin -- email@example.com` script.
+
+## Authentication and authorisation
+
+1. Better Auth stores sessions in MongoDB and issues a JWT on demand.
+2. `lib/api.ts` fetches `/api/auth/token` and sends
+   `Authorization: Bearer <token>` to Express.
+3. Express verifies the JWT against `/api/auth/jwks`, then reloads the user from
+   MongoDB to enforce current role and blocked state.
+4. `proxy.ts` performs an optimistic cookie check so signed-out visitors are
+   redirected before a private page renders. Real authorisation always happens
+   in the API.
+
+## Scripts
+
+```bash
+npm run dev      # development server (Turbopack)
+npm run build    # production build
+npm run start    # serve the production build
+npm run lint     # ESLint
+```
+
+## Deployment notes
+
+- Deploy on Vercel (or any Node host) with the environment variables above.
+- Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the deployed origin.
+- Set the API's `CLIENT_URL` to the deployed client origin to avoid CORS errors.
+- Add the deployed `/api/auth/callback/google` URI to Google OAuth.
+- Add `res.cloudinary.com` (already configured) to `next.config.ts` image
+  remote patterns.
+- Stripe success/cancel URLs are built by the API from its `CLIENT_URL`; keep
+  that value in sync with this deployment.
