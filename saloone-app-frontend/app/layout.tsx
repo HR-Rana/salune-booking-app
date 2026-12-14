@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Great_Vibes, Playfair_Display, Poppins } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -41,6 +42,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         {children}
+        <Toaster
+          theme="dark"
+          position="top-center"
+          richColors
+          closeButton
+          toastOptions={{ duration: 4500 }}
+        />
       </body>
     </html>
   );
