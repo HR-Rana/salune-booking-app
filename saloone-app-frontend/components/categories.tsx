@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import Link from "next/link";
 import { categories, type CategoryIconName } from "@/lib/data";
 import {
   ArrowRight,
@@ -33,13 +34,13 @@ export default function Categories() {
           title="Salon Service Categories"
           subtitle="Find services by category"
           action={
-            <a
-              href="#services"
+            <Link
+              href="/services"
               className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-4 py-2 text-[11px] font-medium text-gold transition hover:bg-gold hover:text-[#140a02]"
             >
               View All Categories
               <ArrowRight className="h-3 w-3" />
-            </a>
+            </Link>
           }
         />
 
@@ -48,9 +49,9 @@ export default function Categories() {
             const Icon = iconMap[category.icon];
 
             return (
-              <a
+              <Link
                 key={category.name}
-                href="#services"
+                href={`/services?category=${encodeURIComponent(category.name)}`}
                 className="group flex flex-col items-center gap-3 rounded-xl border border-white/[0.07] bg-panel px-3 py-6 text-center transition hover:-translate-y-0.5 hover:border-gold/40 hover:bg-panel-light"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/[0.08] text-gold transition group-hover:bg-gold group-hover:text-[#140a02]">
@@ -59,7 +60,7 @@ export default function Categories() {
                 <span className="text-[12px] leading-4 text-white/75 transition group-hover:text-white">
                   {category.name}
                 </span>
-              </a>
+              </Link>
             );
           })}
         </div>

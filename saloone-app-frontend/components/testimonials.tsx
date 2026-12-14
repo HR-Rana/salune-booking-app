@@ -22,7 +22,7 @@ export default function Testimonials() {
   };
 
   return (
-    <section id="about" className="bg-[#08040f] py-14 md:py-16">
+    <section id="testimonials" className="bg-[#08040f] py-14 md:py-16">
       <div className="container-page">
         <SectionHeading
           title="What Our Clients Say"

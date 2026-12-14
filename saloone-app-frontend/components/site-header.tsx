@@ -1,8 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { authClient } from "@/lib/auth-client";
+import { initials } from "@/lib/format";
 import { navLinks } from "@/lib/data";
 import { LogoMark, SearchIcon } from "./icons";
 
@@ -11,6 +14,10 @@ export default function SiteHeader() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+  const { data, isPending } = authClient.useSession();
+  const user = data?.user;
+  const dashboardHref = user?.role === "admin" ? "/admin" : "/dashboard";
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -22,9 +29,22 @@ export default function SiteHeader() {
     );
   };
 
+  const signOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+    } finally {
+      setMenuOpen(false);
+      router.push("/");
+      router.refresh();
+      setSigningOut(false);
+    }
+  };
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
-    if (href.startsWith("/#")) return pathname === "/";
+    if (href.startsWith("/#")) return false;
     if (href === "/services") return pathname.startsWith("/services");
     return pathname.startsWith(href);
   };
@@ -79,18 +99,56 @@ export default function SiteHeader() {
         </form>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
-          <Link
-            href="/signin"
-            className="hidden rounded-full border border-gold/60 px-5 py-2 text-xs font-medium text-gold transition hover:bg-gold hover:text-[#140a02] sm:block"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/signup"
-            className="hidden rounded-full bg-gold px-5 py-2 text-xs font-semibold text-[#241705] transition hover:bg-gold-soft sm:block"
-          >
-            Sign Up
-          </Link>
+          {isPending ? (
+            <span className="hidden h-8 w-24 animate-pulse rounded-full bg-white/10 sm:block" />
+          ) : user ? (
+            <>
+              <Link
+                href={dashboardHref}
+                className="hidden items-center gap-2 rounded-full border border-gold/40 bg-gold/[0.06] py-1.5 pl-1.5 pr-4 text-xs font-medium text-gold transition hover:bg-gold hover:text-[#140a02] sm:flex"
+              >
+                {user.image ? (
+                  <Image
+                    src={user.image}
+                    alt={user.name || "Profile"}
+                    width={28}
+                    height={28}
+                    className="h-7 w-7 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold/20 text-[9px] font-semibold">
+                    {initials(user.name || "") || "SB"}
+                  </span>
+                )}
+                <span className="max-w-[100px] truncate">
+                  {user.name?.split(" ")[0] || "Dashboard"}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={signOut}
+                disabled={signingOut}
+                className="hidden rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white/70 transition hover:border-white/30 hover:text-white disabled:opacity-50 sm:block"
+              >
+                {signingOut ? "Signing out..." : "Sign Out"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/signin"
+                className="hidden rounded-full border border-gold/60 px-5 py-2 text-xs font-medium text-gold transition hover:bg-gold hover:text-[#140a02] sm:block"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className="hidden rounded-full bg-gold px-5 py-2 text-xs font-semibold text-[#241705] transition hover:bg-gold-soft sm:block"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
 
           <button
             type="button"
@@ -155,20 +213,42 @@ export default function SiteHeader() {
             ))}
 
             <div className="mt-3 flex gap-3">
-              <Link
-                href="/signin"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-full border border-gold/60 py-2.5 text-center text-xs font-medium text-gold"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/signup"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-full bg-gold py-2.5 text-center text-xs font-semibold text-[#241705]"
-              >
-                Sign Up
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    href={dashboardHref}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-full bg-gold py-2.5 text-center text-xs font-semibold text-[#241705]"
+                  >
+                    {user.role === "admin" ? "Admin Panel" : "My Dashboard"}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    disabled={signingOut}
+                    className="flex-1 rounded-full border border-gold/60 py-2.5 text-center text-xs font-medium text-gold disabled:opacity-50"
+                  >
+                    {signingOut ? "Signing out..." : "Sign Out"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/signin"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-full border border-gold/60 py-2.5 text-center text-xs font-medium text-gold"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-full bg-gold py-2.5 text-center text-xs font-semibold text-[#241705]"
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

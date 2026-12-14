@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { offerImage } from "@/lib/data";
 import { ArrowRight, CrownIcon } from "./icons";
 
@@ -33,13 +34,13 @@ export default function OfferBanner() {
                 Get up to 50% OFF on selected salon services.
               </p>
 
-              <a
-                href="/signup"
+              <Link
+                href="/booking"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-xs font-semibold text-[#241705] transition hover:bg-gold-soft"
               >
                 Book Now
                 <ArrowRight className="h-3.5 w-3.5" />
-              </a>
+              </Link>
             </div>
 
             <div className="shrink-0 text-left md:pr-6 md:text-center">

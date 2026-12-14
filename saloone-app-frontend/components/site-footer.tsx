@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { services, salonInfo } from "@/lib/data";
+import { categories, salonInfo } from "@/lib/data";
 import {
   ClockIcon,
   FacebookIcon,
@@ -27,7 +27,7 @@ const socials = [
 ];
 
 export default function SiteFooter() {
-  const footerServices = services.slice(0, 4);
+  const footerCategories = categories.slice(0, 4);
 
   return (
     <footer
@@ -80,13 +80,13 @@ export default function SiteFooter() {
         <div>
           <h3 className="text-sm font-semibold text-white">Our Services</h3>
           <ul className="mt-4 space-y-3">
-            {footerServices.map((service) => (
-              <li key={service.id}>
+            {footerCategories.map((category) => (
+              <li key={category.name}>
                 <Link
-                  href={`/services/${service.id}`}
+                  href={`/services?category=${encodeURIComponent(category.name)}`}
                   className="text-[12px] text-white/55 transition hover:text-gold"
                 >
-                  {service.title}
+                  {category.name}
                 </Link>
               </li>
             ))}

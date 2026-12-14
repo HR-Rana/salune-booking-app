@@ -1,3 +1,4 @@
+import AboutSection from "@/components/about-section";
 import Categories from "@/components/categories";
 import FeaturedServices from "@/components/featured-services";
 import Hero from "@/components/hero";
@@ -15,6 +16,7 @@ export default function Home() {
         <FeaturedServices />
         <Categories />
         <OfferBanner />
+        <AboutSection />
         <Testimonials />
       </main>
       <SiteFooter />

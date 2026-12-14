@@ -309,6 +309,12 @@ export const customer = {
   avatar: unsplash("1500648767791-00dcc994a43e", 200),
 };
 
+export const admin = {
+  name: "Arif Rahman",
+  email: "admin@salonbook.com",
+  avatar: unsplash("1507003211169-0a1dd7228f2d", 200),
+};
+
 export const myAppointments: Appointment[] = [
   {
     id: "SB-1024",
@@ -342,7 +348,7 @@ export const myAppointments: Appointment[] = [
     service: "Manicure",
     date: "Dec 12, 2025",
     time: "04:00 PM",
-    status: "Completed",
+    status: "Confirmed",
     payment: "Paid",
     price: 800,
   },

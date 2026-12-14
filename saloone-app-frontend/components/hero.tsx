@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { heroAvatars, heroSlides } from "@/lib/data";
 import {
@@ -45,17 +46,20 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#08040f] via-transparent to-[#08040f]/45" />
       </div>
 
-      <div className="container-page relative z-10 flex min-h-[620px] flex-col justify-center py-16 md:min-h-[660px]">
+      <div className="container-page relative z-10 flex min-h-[580px] flex-col justify-center py-16 md:min-h-[660px]">
         <div className="max-w-4xl md:pl-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-black/35 px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-gold backdrop-blur">
             <CrownIcon className="h-3.5 w-3.5" />
             Premium Salon Services
           </span>
 
-          <h1 className="mt-5 text-[34px] font-semibold leading-[1.08] tracking-tight text-white sm:text-[42px] lg:text-[52px] xl:text-[54px]">
-            <span className="block text-[0.72em]">Look Good. Feel Great.</span>
-            <span className="mt-2 block text-gold">Book Your</span>
-            <span className="block text-gold">Salon Appointment Today</span>
+          <h1 className="mt-5 text-[29px] font-semibold leading-[1.1] tracking-tight text-white sm:text-[40px] lg:text-[52px] xl:text-[54px]">
+            <span className="block text-[0.62em] font-medium text-white/85">
+              Look Good. Feel Great.
+            </span>
+            <span className="mt-2 block">Book Your</span>
+            <span className="block text-gold">Salon Appointment</span>
+            <span className="block">Today</span>
           </h1>
 
           <p className="mt-5 max-w-md text-sm leading-7 text-white/70 md:text-[15px]">
@@ -63,15 +67,15 @@ export default function Hero() {
             with ease.
           </p>
 
-          <a
-            href="#services"
+          <Link
+            href="/services"
             className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-[#241705] shadow-[0_10px_35px_-10px_rgba(242,193,78,0.8)] transition hover:bg-gold-soft"
           >
             Explore Salon Services
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </Link>
 
-          <div className="mt-9 flex items-center gap-4">
+          <div className="mt-9 flex flex-wrap items-center gap-4">
             <div className="flex -space-x-3">
               {heroAvatars.map((avatar, index) => (
                 <span
