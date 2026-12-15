@@ -119,7 +119,11 @@ npm run lint     # ESLint
 ## Deployment notes
 
 - Deploy on Vercel (or any Node host) with the environment variables above.
-- Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the deployed origin.
+- The Next.js app lives in `saloone-app-frontend/`, so set that as the Vercel
+  **Root Directory** (otherwise the deployment returns 404s).
+- Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the deployed origin. The
+  API verifies the JWT issuer/audience against `BETTER_AUTH_URL`, so the two
+  services must use exactly the same URL (no trailing slash).
 - Set the API's `CLIENT_URL` to the deployed client origin to avoid CORS errors.
 - Add the deployed `/api/auth/callback/google` URI to Google OAuth.
 - Add `res.cloudinary.com` (already configured) to `next.config.ts` image
