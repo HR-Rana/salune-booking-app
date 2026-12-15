@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
+import { formatCurrency } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
 import PaymentStatus from "./payment-status";
 import { Spinner } from "./ui";
@@ -72,7 +73,9 @@ export default function PaymentResult() {
         status="success"
         title="Payment Successful!"
         message={`Your payment${
-          transaction ? ` of $${transaction.amount.toFixed(2)}` : ""
+          transaction
+            ? ` of ${formatCurrency(transaction.amount, transaction.currency)}`
+            : ""
         } was confirmed by Stripe. Your appointment is all set — we cannot wait to see you!`}
         actionLabel="Go to My Appointments"
         actionHref="/dashboard/appointments"
