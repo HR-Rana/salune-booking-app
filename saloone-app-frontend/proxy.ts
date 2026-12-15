@@ -55,6 +55,7 @@ export const config = {
     "/admin/:path*",
     "/services/:path*",
     "/payment/:path*",
+    "/booking",
     "/signin",
     "/signup",
   ],

@@ -78,11 +78,17 @@ export default function SignInPage() {
     try {
       const params = new URLSearchParams(window.location.search);
       const redirect = safeRedirect(params.get("redirect")) || "/dashboard";
-      await authClient.signIn.social({
+      const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: redirect,
         errorCallbackURL: "/signin",
       });
+      if (error) {
+        toast.error(
+          "Google sign-in is not available right now. Please sign in with your email and password.",
+        );
+        setGoogleLoading(false);
+      }
     } catch {
       toast.error("Google sign-in could not be started. Please try again.");
       setGoogleLoading(false);

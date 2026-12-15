@@ -90,11 +90,17 @@ export default function SignUpPage() {
     if (googleLoading) return;
     setGoogleLoading(true);
     try {
-      await authClient.signIn.social({
+      const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard",
         errorCallbackURL: "/signup",
       });
+      if (error) {
+        toast.error(
+          "Google sign-up is not available right now. Please create an account with your email.",
+        );
+        setGoogleLoading(false);
+      }
     } catch {
       toast.error("Google sign-up could not be started. Please try again.");
       setGoogleLoading(false);
