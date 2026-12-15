@@ -5,10 +5,9 @@ and **Tailwind CSS**. Customers browse services, book appointments, manage
 their profile and pay through Stripe. Admins manage services, appointments,
 customers and transactions from a role-protected dashboard.
 
-- **Client repo:** https://github.com/your-username/salonbook-client
-- **API repo:** https://github.com/your-username/salonbook-server
-- **Live app:** https://salonbook.vercel.app _(replace after deployment)_
-- **Live API:** https://salonbook-api.onrender.com _(replace after deployment)_
+- **Client repo:** https://github.com/HR-Rana/salune-booking-app
+- **API repo:** https://github.com/HR-Rana/saloone-app-backend
+- **Live app / API:** see the deployment section below
 
 ## Features
 
@@ -57,8 +56,8 @@ saloone-app-frontend/
 ## Local setup
 
 ```bash
-git clone https://github.com/your-username/salonbook-client.git
-cd salonbook-client/saloone-app-frontend
+git clone https://github.com/HR-Rana/salune-booking-app.git
+cd salune-booking-app/saloone-app-frontend
 npm install
 cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
