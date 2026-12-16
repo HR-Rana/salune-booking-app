@@ -11,10 +11,19 @@ import type {
   Transaction,
 } from "./types";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(
-  /\/+$/,
-  "",
-);
+const PRODUCTION_API_FALLBACK = "https://saloone-app-backend.vercel.app";
+
+function resolveApiUrl(): string {
+  const configured = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
+  // `NEXT_PUBLIC_*` is inlined at build time. If the deployed HTTPS client was
+  // built with a localhost API URL, use the deployed API instead of calling
+  // localhost from a production page.
+  if (typeof window !== "undefined" && window.location.protocol === "https:" && (!configured || isLocal)) {
+    return PRODUCTION_API_FALLBACK;
+  }
+  return configured || "http://localhost:5000";
+}
 
 export class ApiError extends Error {
   status: number;
@@ -68,7 +77,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/api${path}`, {
+    response = await fetch(`${resolveApiUrl()}/api${path}`, {
       method: options.method ?? "GET",
       headers,
       body,

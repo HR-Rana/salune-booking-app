@@ -140,6 +140,10 @@ npm run lint     # ESLint
 - If `BETTER_AUTH_URL` is left at `localhost` on Vercel, the app automatically
   falls back to the deployment's production URL (`VERCEL_PROJECT_PRODUCTION_URL`)
   and trusts it as an origin.
+- If the production build still has a `localhost` API URL baked in (for example
+  `NEXT_PUBLIC_API_URL` was copied from `.env.local`), the client automatically
+  calls `https://saloone-app-backend.vercel.app` when served over HTTPS. Set
+  `NEXT_PUBLIC_API_URL` in Vercel anyway and redeploy so the bundle is correct.
 - The API verifies the JWT issuer/audience against `BETTER_AUTH_URL`, so both
   services must use exactly the same URL (no trailing slash).
 - Set the API's `CLIENT_URL` to the deployed client origin to avoid CORS errors.
