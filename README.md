@@ -67,10 +67,26 @@ npm run dev                  # http://localhost:3000
 The Express API must be running at `NEXT_PUBLIC_API_URL` (default
 `http://localhost:5000`).
 
+## Demo accounts
+
+The shared Atlas database (`DB_NAME=saloone`) is seeded with 14 services,
+3 customers, 5 appointments (confirmed, pending and cancelled) and one paid
+transaction recorded from a signature-verified webhook event.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@salonbook.test` | `SalonBook123` |
+| Customer | `demo.customer@salonbook.test` | `SalonBook123` |
+
+These credentials are for assignment evaluation only — change them before any
+real-world use. Admin accounts are promoted out-of-band with the API's
+`npm run make-admin` script; public sign-up never creates an admin.
+
 ## Environment variables
 
 `saloone-app-frontend/.env.local` is git-ignored. Use `.env.example` as the
-template.
+template. Vercel injects `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL` and
+`NODE_ENV` automatically; do not set them manually.
 
 | Name | Required | Description |
 | --- | --- | --- |
