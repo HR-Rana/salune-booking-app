@@ -7,9 +7,8 @@ customers and transactions from a role-protected dashboard.
 
 - **Client repo:** https://github.com/HR-Rana/salune-booking-app
 - **API repo:** https://github.com/HR-Rana/saloone-app-backend
-- **Live app / API:** not deployed yet — the local run steps below are verified.
-  Deployment needs hosting credentials (Vercel for this client, Render/Railway
-  for the API) plus the production environment variables.
+- **Live app:** https://saloone-app-frontend.vercel.app
+- **Live API:** https://saloone-app-backend.vercel.app
 
 ## Features
 
@@ -123,8 +122,25 @@ npm run lint     # ESLint
 - Deploy on Vercel (or any Node host) with the environment variables above.
 - The Next.js app lives in `saloone-app-frontend/`, so set that as the Vercel
   **Root Directory** (otherwise the deployment returns 404s).
-- Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the deployed origin. The
-  API verifies the JWT issuer/audience against `BETTER_AUTH_URL`, so the two
+- Production values for the Vercel project:
+
+  | Variable | Value |
+  | --- | --- |
+  | `NEXT_PUBLIC_APP_URL` | `https://saloone-app-frontend.vercel.app` |
+  | `NEXT_PUBLIC_API_URL` | `https://saloone-app-backend.vercel.app` (no `/api` suffix) |
+  | `NEXT_PUBLIC_CURRENCY` | `usd` |
+  | `BETTER_AUTH_URL` | `https://saloone-app-frontend.vercel.app` |
+  | `BETTER_AUTH_SECRET` | same strong secret as production (generate with `openssl rand -base64 32`) |
+  | `MONGODB_URI` / `DB_NAME` | the same Atlas database as the API (`DB_NAME=saloone`) |
+  | `TRUSTED_ORIGINS` | optional extra origins, comma-separated |
+  | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | enable Google sign-in (optional) |
+
+- `NEXT_PUBLIC_*` values are inlined at **build time**: change them in Vercel
+  and then **redeploy** (a plain env-var save is not enough).
+- If `BETTER_AUTH_URL` is left at `localhost` on Vercel, the app automatically
+  falls back to the deployment's production URL (`VERCEL_PROJECT_PRODUCTION_URL`)
+  and trusts it as an origin.
+- The API verifies the JWT issuer/audience against `BETTER_AUTH_URL`, so both
   services must use exactly the same URL (no trailing slash).
 - Set the API's `CLIENT_URL` to the deployed client origin to avoid CORS errors.
 - Add the deployed `/api/auth/callback/google` URI to Google OAuth.

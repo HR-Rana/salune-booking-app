@@ -3,11 +3,28 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
-const appUrl = (
-  process.env.BETTER_AUTH_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "http://localhost:3000"
-).replace(/\/+$/, "");
+function resolveAppUrl(): string {
+  const configured = (
+    process.env.BETTER_AUTH_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    ""
+  ).replace(/\/+$/, "");
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
+  const vercelHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  // On Vercel, ignore localhost values that were copied from a local .env file.
+  if (vercelHost && (!configured || isLocal)) return `https://${vercelHost}`;
+  return configured || "http://localhost:3000";
+}
+
+const appUrl = resolveAppUrl();
+
+const vercelOrigins = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_URL,
+]
+  .filter(Boolean)
+  .map((host) => `https://${host}`);
 
 const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
 const dbName = process.env.DB_NAME || "saloone";
@@ -50,11 +67,14 @@ export const auth = betterAuth({
     "salonbook-development-secret-please-change-in-production-32",
   database: mongodbAdapter(mongoClient.db(dbName), { usePlural: true }),
   trustedOrigins: [
-    appUrl,
-    ...(process.env.TRUSTED_ORIGINS || "")
-      .split(",")
-      .map((origin) => origin.trim().replace(/\/+$/, ""))
-      .filter(Boolean),
+    ...new Set([
+      appUrl,
+      ...vercelOrigins,
+      ...(process.env.TRUSTED_ORIGINS || "")
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
+        .filter(Boolean),
+    ]),
   ],
   emailAndPassword: {
     enabled: true,
